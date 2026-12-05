@@ -137,7 +137,16 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none
 .meta .src{font-family:var(--mono);font-size:12px;color:var(--muted);width:100%}
 .tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
 .tag.top{background:var(--accent);color:var(--on-accent)}
-#qTitle{margin:0 0 10px;font:700 clamp(24px,2.8vw,34px)/1.1 var(--ui);letter-spacing:-.035em;text-wrap:balance}
+#stem{position:relative}
+#qTitle{position:relative;margin:0 0 14px;font:700 clamp(24px,2.8vw,34px)/1.1 var(--ui);letter-spacing:-.035em;text-wrap:balance}
+/* info button after the title: the CED topics for this question (same as the MAI HL past-papers page) */
+.qinfo{display:inline-block;vertical-align:.12em;margin-left:.3em}
+.qinfo-btn{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;display:inline-grid;place-items:center;color:var(--muted);background:transparent;border:1px solid var(--line)}
+.qinfo-btn:hover,.qinfo.open .qinfo-btn,.qinfo-btn:focus-visible{color:var(--accent);border-color:var(--accent)}
+.qinfo-btn svg{width:17px;height:17px}
+.qinfo-tip{display:none;position:absolute;z-index:40;top:calc(100% + 8px);left:0;width:min(380px,100%);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 14px 30px -14px rgba(0,0,0,.35);font:400 13px/1.45 var(--ui);letter-spacing:0}
+.qinfo:hover .qinfo-tip,.qinfo:focus-within .qinfo-tip,.qinfo.open .qinfo-tip{display:flex;flex-wrap:wrap;gap:6px 8px}
+.qinfo-tip .src{width:100%;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .qtext{font:400 clamp(16px,1.45vw,18px)/1.6 var(--body)}
 .qtext p{margin:0 0 .8em}
 .qtext ul{margin:.3em 0 .9em;padding-left:1.4em}
@@ -162,7 +171,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none
 .scoring{font:400 16px/1.55 var(--body)}
 .scoring .pl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 13px var(--mono);color:var(--accent);margin:0 0 8px;letter-spacing:.04em}
 .scoring .pl .ps{color:var(--muted);font-weight:700}
-.scoring .meta{margin-bottom:10px}
 
 /* parts pane: each part's prompt and response box sit beside that part's scoring. With the guidelines open the prompt stays pinned
    until its scoring has scrolled past, then the next part slides up (same behaviour as the MAI HL past-papers page). */
@@ -230,6 +238,12 @@ details.kbd summary{cursor:pointer;font:600 12.5px var(--ui);color:var(--muted);
 .menu{display:grid;gap:6px;width:240px}
 .menu button{text-align:left;font-weight:500}
 #toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--surface);padding:9px 14px;border-radius:10px;font-size:14px}
+#copyLearn,#copySet{white-space:nowrap;flex:none}
+.cl-short{display:none}
+dialog{width:min(520px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font:13px var(--mono)}
+@media(max-width:599px){.cl-long{display:none}.cl-short{display:inline}#copyLearn,#copySet,.bar .themeBtn{padding:0 10px}.bar .themeBtn{flex:none}}
 @media(max-width:900px){#back .long{display:none}}
 @media(max-width:980px){.setname{max-width:150px}}
 @media(max-width:700px){.setname{display:none}}
@@ -245,7 +259,7 @@ details.kbd summary{cursor:pointer;font:600 12.5px var(--ui);color:var(--muted);
   .revealed .bb-body{max-height:none}
 }
 @media(prefers-reduced-motion:reduce){#work,.aligned{transition:none}#stops{scroll-behavior:auto}}
-@media print{#home,#choose{display:none!important}body{overflow:visible}.view{position:static}.bar,.actions,.pnav,.bb-tb,.bb-top,.bb-sc{display:none!important}#work,#work.revealed{display:block}#stem,#partsCol{overflow:visible}.aligned,.revealed .aligned{display:block}.revealed .part-row .prompt{position:static}.bb{border:1px solid #999}.bb-body{min-height:120px;max-height:none!important}}
+@media print{.qinfo-btn{display:none}.qinfo-tip{display:flex!important;position:static;box-shadow:none;border:0;padding:0;margin-top:6px;flex-wrap:wrap;gap:6px 8px}#home,#choose{display:none!important}body{overflow:visible}.view{position:static}.bar,.actions,.pnav,.bb-tb,.bb-top,.bb-sc{display:none!important}#work,#work.revealed{display:block}#stem,#partsCol{overflow:visible}.aligned,.revealed .aligned{display:block}.revealed .part-row .prompt{position:static}.bb{border:1px solid #999}.bb-body{min-height:120px;max-height:none!important}}
 </style>
 </head>
 <body>
@@ -286,6 +300,7 @@ details.kbd summary{cursor:pointer;font:600 12.5px var(--ui);color:var(--muted);
     <a href="#home" class="backlink">← Back</a>
     <span class="brand" id="chooseBrand">Choose questions</span>
     <span class="spacer"></span>
+    <button id="copyLearn" title="Copy a link that gives students these same ticked topics and question types"><span class="cl-long">Copy settings link</span><span class="cl-short">Copy link</span></button>
     <button class="themeBtn" aria-haspopup="true" aria-expanded="false">Theme</button>
   </div>
   <main class="pane">
@@ -319,10 +334,11 @@ details.kbd summary{cursor:pointer;font:600 12.5px var(--ui);color:var(--muted);
     <nav id="stops" aria-label="Questions in this set"></nav>
     <button id="prevQ" aria-label="Previous question" style="width:44px;padding:0">←</button>
     <button id="nextQ" aria-label="Next question" style="width:44px;padding:0">→</button>
+    <button id="copySet" title="Copy a link that gives students these same ticked topics and question types"><span class="cl-long">Copy settings link</span><span class="cl-short">Copy link</span></button>
+    <button class="themeBtn" aria-haspopup="true" aria-expanded="false">Theme</button>
     <button id="moreBtn" aria-haspopup="true" aria-expanded="false" aria-label="More options" style="width:44px;padding:0">⋯</button>
   </div>
   <div class="pop menu" id="menu" hidden>
-    <button data-act="theme">Theme…</button>
     <button data-act="print">Print this question</button>
     <button data-act="link">Copy set link</button>
     <button data-act="keys">Keyboard: ← → move, M scoring guidelines (not while typing)</button>
@@ -347,6 +363,7 @@ details.kbd summary{cursor:pointer;font:600 12.5px var(--ui);color:var(--muted);
   <div id="done" hidden><div class="box"><h2>Set complete</h2><p class="muted" id="doneText"></p><button class="primary" id="doneFind">Choose more questions</button><button id="doneStay">Stay on this question</button></div></div>
 </section>
 
+<dialog id="share"><form method="dialog" style="display:grid;gap:10px"><h2 id="shareTitle" style="margin:0;font-size:18px">Settings link</h2><p class="muted" id="shareText" style="font-size:13.5px;margin:0">Copy this link and send it to students. It opens this page with the same topics ticked.</p><input id="shareUrl" readonly aria-label="Settings link"><button class="primary">Done</button></form></dialog>
 <div class="pop themes" id="themes" hidden></div>
 <div id="toast" hidden></div>
 
@@ -397,6 +414,33 @@ document.addEventListener("click",e=>{
   if(!e.target.closest("#menu,#moreBtn"))$("#menu").hidden=true;
 });
 function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2200)}
+
+document.addEventListener("click",e=>{
+  if(!e.target.closest(".qinfo"))$$(".qinfo.open").forEach(x=>{x.classList.remove("open");x.querySelector("button").setAttribute("aria-expanded","false")});
+  const b=e.target.closest(".qinfo-btn");
+  if(b){const w=b.parentElement,o=!w.classList.contains("open");w.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o))}
+});
+
+/* ---- settings link: ticked topics and question types travel in the address ----
+   It carries the topics NOT learned, so a topic added to the site later counts as learned. */
+function settingsLink(){
+  const L=learned(),off=ALL.filter(c=>!L.has(c)),T=[...types()].sort();
+  return `${location.origin}${location.pathname}?off=${off.join(",")}&types=${T.join(",")}#choose/${mode}`;
+}
+function copySettings(){
+  const url=settingsLink();
+  const show=()=>{$("#shareUrl").value=url;$("#share").showModal();$("#shareUrl").select()};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(url).then(()=>toast("Link copied. Anyone who opens it gets these topics and question types ticked."),show);
+  else show();
+}
+$("#copyLearn").onclick=$("#copySet").onclick=copySettings;
+function loadSettingsFromLink(){
+  const qs=new URLSearchParams(location.search);if(!qs.has("off")&&!qs.has("types"))return"";
+  if(qs.has("off")){const off=new Set(qs.get("off").split(",").map(x=>x.trim()).filter(c=>TOP.has(c)));store.set("learned",ALL.filter(c=>!off.has(c)))}
+  if(qs.has("types")){const t=qs.get("types").split(",").map(Number).filter(n=>TYPE.has(n));store.set("types",t)}
+  history.replaceState(null,"",location.pathname+location.hash);
+  return"Settings loaded from the link.";
+}
 
 /* ---- routing ---- */
 const VIEWS=["home","choose","practise"];
@@ -529,7 +573,7 @@ function render(){
   $("#stops").innerHTML=set.ids.map((id,k)=>{const z=Q.get(id);return `<button class="stop${seen.has(id)||hasScore(id)?" seen":""}" data-k="${k}" ${k===set.i?'aria-current="step"':""} title="${esc(z.title)}"><span>${TYPE.get(z.type).name}</span><small>${hasScore(id)?scoreOf(id)+"/"+z.points:z.points+" pts"}</small></button>`}).join("");
   const cur=$("#stops [aria-current]");if(cur)cur.scrollIntoView({inline:"center",block:"nearest"});
   const ty=TYPE.get(q.type);
-  $("#qTitle").textContent=`${ty.name} · ${q.title}`;
+  $("#qTitle").innerHTML=`${esc(ty.name+" · "+q.title)}<span class="qinfo"><button class="qinfo-btn" aria-label="CED topics for this question" aria-describedby="qinfoTip" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="6.2" r="1.15" fill="currentColor"/><path d="M10 9v5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><span class="qinfo-tip" role="tooltip" id="qinfoTip"><span class="src">CED topics</span>${q.topics.map((c,i)=>`<span class="tag${i?"":" top"}">${c} ${esc(TOP.get(c).name)}</span>`).join("")}</span></span>`;
   $("#meta").innerHTML=`<span class="src">${esc(ty.title)} · ${q.points} points</span>`;
   $("#qBody").innerHTML=blocks(q.stem);typeset($("#qBody"));
   revealed=false;buildParts(q);setReveal(false);
@@ -555,8 +599,7 @@ function fillSchemes(q){
     const i=+cell.dataset.i,p=q.parts[i];
     if(!revealed){cell.innerHTML="";cell.setAttribute("aria-hidden","true");return}
     cell.setAttribute("aria-hidden","false");
-    const top=i===0?`<div class="meta">${q.topics.map(c=>`<span class="tag" title="${esc(TOP.get(c).name)}">${c} ${esc(TOP.get(c).name)}</span>`).join("")}</div>`:"";
-    cell.innerHTML=`<div class="scheme-inner scoring">${top}<p class="pl"><span>PART ${p.label} · SCORING</span><span class="ps" data-ps="${p.label}">${partScore(q,p)} / ${partPts(p)}</span></p>${p.points.map(pt=>{
+    cell.innerHTML=`<div class="scheme-inner scoring"><p class="pl"><span>PART ${p.label} · SCORING</span><span class="ps" data-ps="${p.label}">${partScore(q,p)} / ${partPts(p)}</span></p>${p.points.map(pt=>{
       const key=p.label+pt.n;
       return `<section class="pt"><div class="pt-h"><b>Part ${p.label}${pt.sub?" ("+pt.sub+")":""} · Point ${pt.n}</b><button data-key="${key}" data-part="${p.label}" aria-pressed="${!!E[key]}">${E[key]?"Earned ✓":"Mark as earned"}</button></div><div class="pt-b">${pointBlocks(pt.blocks)}</div></section>`}).join("")}</div>`;
     typeset(cell);
@@ -702,7 +745,7 @@ document.addEventListener("mousedown",e=>{if(!e.target.closest(".bb-sc,[data-cmd
 
 /* ---- boot ---- */
 document.documentElement.dataset.theme=store.get("theme","exam");
-renderThemes();route();
+renderThemes();const loaded=loadSettingsFromLink();route();if(loaded)toast(loaded);
 })();
 </script>
 </body>
