@@ -206,7 +206,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none
 .bb-sep{width:1px;height:17px;background:#cfd3d8;margin:0 4px}
 .bb-body{min-height:190px;padding:10px 12px;outline:0;font:400 16px/1.55 Inter,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:#1f2328}
 .bb-body blockquote{margin:0 0 0 2em}
-.revealed .bb-body{min-height:110px;max-height:34vh;overflow:auto}
+.revealed .bb-body{min-height:110px;overflow:auto}
 .bb-sc{position:absolute;z-index:6;right:6px;top:52px;width:min(318px,calc(100% - 12px));background:#fff;color:#1f2328;border:1px solid #b6bcc4;border-radius:4px;box-shadow:0 8px 24px -8px rgba(0,0,0,.4)}
 .bb-sc-h{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 6px 12px;border-bottom:1px solid #dfe2e6;font-weight:700;font-size:14px}
 .bb-sc-h button{min-height:0;width:26px;height:26px;padding:0;border:0;background:transparent;font-size:17px;line-height:1;color:#444}
@@ -593,16 +593,27 @@ function buildParts(q){
   $$("#parts .bb-body").forEach(el=>{const l=el.closest(".bb").dataset.part;el.innerHTML=clean(R[l]||"")});
   fillSchemes(q);drawScore(q);
 }
+/* With the guidelines open, a response box grows with what is typed and only scrolls once it is as tall as that part's scoring beside it */
+const schemeRO=new ResizeObserver(es=>es.forEach(en=>fitRow(en.target.closest(".part-row"))));
+function fitRow(row){
+  if(!row)return;
+  const body=row.querySelector(".bb-body"),inner=row.querySelector(".scheme-inner");
+  if(!revealed||!inner||matchMedia("(max-width:699px)").matches){body.style.maxHeight="";return}
+  const overhead=row.querySelector(".prompt").offsetHeight-body.offsetHeight;
+  body.style.maxHeight=Math.max(110,inner.offsetHeight-overhead)+"px";
+}
 function fillSchemes(q){
   const E=earnedFor(q.id);
+  schemeRO.disconnect();
   $$("#parts .scheme").forEach(cell=>{
     const i=+cell.dataset.i,p=q.parts[i];
-    if(!revealed){cell.innerHTML="";cell.setAttribute("aria-hidden","true");return}
+    if(!revealed){cell.innerHTML="";cell.setAttribute("aria-hidden","true");const b=cell.closest(".part-row").querySelector(".bb-body");if(b)b.style.maxHeight="";return}
     cell.setAttribute("aria-hidden","false");
     cell.innerHTML=`<div class="scheme-inner scoring"><p class="pl"><span>PART ${p.label} · SCORING</span><span class="ps" data-ps="${p.label}">${partScore(q,p)} / ${partPts(p)}</span></p>${p.points.map(pt=>{
       const key=p.label+pt.n;
       return `<section class="pt"><div class="pt-h"><b>Part ${p.label}${pt.sub?" ("+pt.sub+")":""} · Point ${pt.n}</b><button data-key="${key}" data-part="${p.label}" aria-pressed="${!!E[key]}">${E[key]?"Earned ✓":"Mark as earned"}</button></div><div class="pt-b">${pointBlocks(pt.blocks)}</div></section>`}).join("")}</div>`;
     typeset(cell);
+    schemeRO.observe(cell.querySelector(".scheme-inner"));
   });
 }
 function drawScore(q){
