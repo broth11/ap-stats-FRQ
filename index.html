@@ -130,7 +130,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none
 .stop.seen{border-style:solid;background:var(--accent-soft);color:var(--ink)}
 .stop[aria-current=step]{border:2px solid var(--accent);background:var(--accent);color:var(--on-accent)}
 #work{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--surface);transition:grid-template-columns .25s ease}
-#work.revealed{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+#work.revealed{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 #stem,#partsCol{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #stem{border-right:1px solid var(--line);padding:clamp(16px,2.6vw,36px)}
 .meta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:12px}
@@ -143,14 +143,12 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none
 .qtext ul{margin:.3em 0 .9em;padding-left:1.4em}
 .qtext li{margin:.35em 0;line-height:1.7}
 .qtext ul ul,.qtext li.l2{margin-left:1.2em}
-.qtext table,.scoring table{border-collapse:collapse;margin:12px auto;font-size:.94em}
-.qtext th,.qtext td,.scoring th,.scoring td{padding:.25em .7em;border:1px solid var(--line);text-align:center}
-.qtext th,.scoring th{background:var(--accent-soft)}
-.qtext figure,.scoring figure{margin:12px 0}
-.qtext img,.scoring img{max-width:100%;height:auto;display:block;margin:0 auto;padding:6px;background:var(--img-bg);border:1px solid var(--line);border-radius:6px}
+.qtext table,.scoring table,.cell table{border-collapse:collapse;margin:12px auto;font-size:.94em}
+.qtext th,.qtext td,.scoring th,.scoring td,.cell th,.cell td{padding:.25em .7em;border:1px solid var(--line);text-align:center}
+.qtext th,.scoring th,.cell th{background:var(--accent-soft)}
+.qtext figure,.scoring figure,.cell figure{margin:12px 0}
+.qtext img,.scoring img,.cell img{max-width:100%;height:auto;display:block;margin:0 auto;padding:6px;background:var(--img-bg);border:1px solid var(--line);border-radius:6px}
 .qtext .foot{font-size:.85em;color:var(--muted)}
-.part{border-top:1px solid var(--line);padding:12px 0 2px;margin-top:6px}
-.part>.pl{font:800 13px var(--mono);color:var(--accent);margin:0 0 4px}
 .actions{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px clamp(10px,1.6vw,18px);background:var(--surface);border-bottom:1px solid var(--line)}
 .timer{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:0 2px 0 10px;min-height:44px}
 #clock{font:700 15px var(--mono);min-width:52px}
@@ -161,12 +159,56 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none
 .scorebox{display:flex;align-items:baseline;gap:6px;padding:0 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;align-self:center;align-items:center;font-weight:600}
 .scorebox b{font:800 17px var(--mono)}
 .scorebox small{color:var(--muted);font-weight:500}
-.waiting{padding:clamp(16px,2.6vw,36px);display:grid;gap:12px;max-width:64ch}
-.waiting h3{margin:0;font-size:20px;letter-spacing:-.02em}
-.waiting p{margin:0;color:var(--muted)}
-.waiting .box{border:1.5px dashed var(--line);border-radius:12px;padding:14px 16px;font-size:14px}
-.scoring{padding:clamp(12px,1.6vw,18px);background:var(--ms-bg);min-height:100%;font:400 16px/1.55 var(--body)}
-.scoring .pl{font:800 13px var(--mono);color:var(--accent);margin:14px 0 6px;letter-spacing:.04em}
+.scoring{font:400 16px/1.55 var(--body)}
+.scoring .pl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 13px var(--mono);color:var(--accent);margin:0 0 8px;letter-spacing:.04em}
+.scoring .pl .ps{color:var(--muted);font-weight:700}
+.scoring .meta{margin-bottom:10px}
+
+/* parts pane: each part's prompt and response box sit beside that part's scoring. With the guidelines open the prompt stays pinned
+   until its scoring has scrolled past, then the next part slides up (same behaviour as the MAI HL past-papers page). */
+.lead{padding:12px clamp(10px,1.6vw,18px);border-bottom:1px solid var(--line)}
+.revealed .lead{width:50%;border-right:1px solid var(--line)}
+.aligned{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0fr);transition:grid-template-columns .25s ease}
+.revealed .aligned{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.part-row{border-bottom:1px solid var(--line)}
+.prompt{padding:13px clamp(10px,1.6vw,18px) 16px;background:var(--surface)}
+.revealed .part-row .prompt{position:sticky;top:var(--stick,52px);align-self:start;z-index:2}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.plabel{font:800 13px var(--mono);color:var(--accent);letter-spacing:.04em}
+.pmarks{font:600 12px var(--mono);color:var(--muted);white-space:nowrap}
+.cell{overflow-x:auto}
+.cell p:last-child{margin-bottom:0}
+.scheme{min-width:0;overflow:hidden;visibility:hidden;background:var(--ms-bg)}
+.revealed .scheme{visibility:visible;border-left:1px solid var(--line)}
+.scheme-inner{padding:13px clamp(10px,1.6vw,18px) 6px}
+
+/* Bluebook-style response box: toolbar above a blank autosaving box, as on the digital exam (kept light in every theme, like the real one) */
+.bb{position:relative;margin-top:14px;background:#fff;color:#1f2328;border:1px solid #aeb4bd;border-radius:3px;font:14px/1.4 Inter,system-ui,sans-serif}
+.bb:focus-within{border-color:#1a5fb4;box-shadow:0 0 0 1px #1a5fb4}
+.bb-top{display:flex;justify-content:flex-end;padding:3px 8px 0;font-size:10.5px;line-height:1.2;color:#59616b}
+.bb-tb{display:flex;flex-wrap:wrap;align-items:center;gap:1px;padding:1px 5px 3px;border-bottom:1px solid #dfe2e6}
+.bb-tb button{min-height:0;width:28px;height:28px;padding:0;border:0;border-radius:4px;background:transparent;color:#2c3138;display:grid;place-items:center;font:600 14px/1 Inter,system-ui,sans-serif}
+.bb-tb button:hover:not(:disabled){background:#eceef1;border:0}
+.bb-tb button[aria-pressed=true]{background:#d9dce1}
+.bb-tb button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.bb-tb .it{font:italic 500 15px/1 Georgia,serif}
+.bb-tb .ul{text-decoration:underline;font-weight:500}
+.bb-tb .om{font:500 16px/1 Georgia,serif}
+.bb-tb sup,.bb-tb sub{font-size:9px;line-height:0}
+.bb-sep{width:1px;height:17px;background:#cfd3d8;margin:0 4px}
+.bb-body{min-height:190px;padding:10px 12px;outline:0;font:400 16px/1.55 Inter,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:#1f2328}
+.bb-body blockquote{margin:0 0 0 2em}
+.revealed .bb-body{min-height:110px;max-height:34vh;overflow:auto}
+.bb-sc{position:absolute;z-index:6;right:6px;top:52px;width:min(318px,calc(100% - 12px));background:#fff;color:#1f2328;border:1px solid #b6bcc4;border-radius:4px;box-shadow:0 8px 24px -8px rgba(0,0,0,.4)}
+.bb-sc-h{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 6px 12px;border-bottom:1px solid #dfe2e6;font-weight:700;font-size:14px}
+.bb-sc-h button{min-height:0;width:26px;height:26px;padding:0;border:0;background:transparent;font-size:17px;line-height:1;color:#444}
+.bb-sc-c{display:block;margin:10px 12px 8px;position:relative}
+.bb-sc-c span{position:absolute;left:8px;top:-7px;padding:0 3px;background:#fff;font-size:10px;color:#59616b}
+.bb-sc-c select{width:100%;min-height:36px;padding:0 8px;border:1px solid #1a5fb4;border-radius:4px;background:#fff;color:#1a5fb4;font:500 13px Inter,system-ui,sans-serif}
+.bb-sc-g{display:grid;grid-template-columns:repeat(10,1fr);gap:1px;padding:2px 10px 8px;max-height:146px;overflow-y:auto}
+.bb-sc-g button{min-height:0;height:27px;padding:0;border:0;border-radius:3px;background:transparent;color:#1f2328;font:400 15px Georgia,"Times New Roman",serif}
+.bb-sc-g button:hover,.bb-sc-g button:focus-visible{background:#e3ecf8}
+.bb-sc-f{display:flex;justify-content:space-between;gap:8px;padding:5px 12px;border-top:1px solid #dfe2e6;background:#f4f5f7;font:500 10.5px/1.3 Inter,system-ui,sans-serif;color:#59616b;min-height:25px}
 .pt{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden}
 .pt-h{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);background:var(--accent-soft)}
 .pt-h b{font:700 12.5px var(--mono);flex:1}
@@ -196,9 +238,14 @@ details.kbd summary{cursor:pointer;font:600 12.5px var(--ui);color:var(--muted);
   #stem,#partsCol{overflow:visible;border:0}#stem{border-bottom:1px solid var(--line)}
   #work.revealed{grid-template-columns:none}
   .actions{position:static}
+  .aligned,.revealed .aligned{display:block}
+  .scheme{display:none}.revealed .scheme{display:block;border-left:0;border-top:1px dashed var(--line)}
+  .revealed .part-row .prompt{position:static}
+  .revealed .lead{width:auto;border:0}
+  .revealed .bb-body{max-height:none}
 }
-@media(prefers-reduced-motion:reduce){#work{transition:none}#stops{scroll-behavior:auto}}
-@media print{#home,#choose{display:none!important}body{overflow:visible}.view{position:static}.bar,.actions,.pnav,.waiting{display:none!important}#work,#work.revealed{display:block}#stem,#partsCol{overflow:visible}}
+@media(prefers-reduced-motion:reduce){#work,.aligned{transition:none}#stops{scroll-behavior:auto}}
+@media print{#home,#choose{display:none!important}body{overflow:visible}.view{position:static}.bar,.actions,.pnav,.bb-tb,.bb-top,.bb-sc{display:none!important}#work,#work.revealed{display:block}#stem,#partsCol{overflow:visible}.aligned,.revealed .aligned{display:block}.revealed .part-row .prompt{position:static}.bb{border:1px solid #999}.bb-body{min-height:120px;max-height:none!important}}
 </style>
 </head>
 <body>
@@ -278,7 +325,7 @@ details.kbd summary{cursor:pointer;font:600 12.5px var(--ui);color:var(--muted);
     <button data-act="theme">Theme…</button>
     <button data-act="print">Print this question</button>
     <button data-act="link">Copy set link</button>
-    <button data-act="keys">Keyboard: ← → move, M scoring guidelines</button>
+    <button data-act="keys">Keyboard: ← → move, M scoring guidelines (not while typing)</button>
   </div>
   <article id="work" aria-label="Current question">
     <section id="stem" tabindex="0" aria-labelledby="qTitle">
@@ -286,19 +333,14 @@ details.kbd summary{cursor:pointer;font:600 12.5px var(--ui);color:var(--muted);
       <div class="meta" id="meta"></div>
       <div class="qtext" id="qBody"></div>
     </section>
-    <section id="partsCol" tabindex="0" aria-label="Timer, score and scoring guidelines">
+    <section id="partsCol" tabindex="0" aria-label="Parts, your responses and scoring guidelines">
       <div class="actions">
         <div class="timer"><span id="clock">0:00</span><select id="target" aria-label="Target time"></select><button id="tick">Start</button><button id="reset" class="icon" aria-label="Reset timer">↺</button></div>
         <div class="scorebox" id="scorebox" hidden>Score <b id="scoreNow">0</b><small id="scoreMax"></small></div>
         <span class="spacer"></span>
         <button class="primary" id="reveal" aria-pressed="false">Show scoring guidelines</button>
       </div>
-      <div class="waiting" id="waiting">
-        <h3>Write your response first</h3>
-        <p>Answer every part on paper, as you would on the exam. Then open the scoring guidelines and mark yourself one point at a time.</p>
-        <div class="box">Each point is earned independently: tick "Earned" on a point only when your response meets its scoring criteria. Your score for the question is the number of points you tick.</div>
-      </div>
-      <div class="scoring" id="scoring" hidden></div>
+      <div id="parts"></div>
       <div class="pnav"><button id="prevB">← Previous</button><button class="primary" id="nextB">Next question →</button></div>
     </section>
   </article>
@@ -489,22 +531,36 @@ function render(){
   const ty=TYPE.get(q.type);
   $("#qTitle").textContent=`${ty.name} · ${q.title}`;
   $("#meta").innerHTML=`<span class="src">${esc(ty.title)} · ${q.points} points</span>`;
-  let h=blocks(q.stem);
-  if(q.fmt===1){h+=q.parts.map(p=>`<div class="part"><p class="pl">PART ${p.label}</p>${blocks(p.prompt)}</div>`).join("")}
-  $("#qBody").innerHTML=h;typeset($("#qBody"));
-  buildScoring(q);setReveal(false);
+  $("#qBody").innerHTML=blocks(q.stem);typeset($("#qBody"));
+  revealed=false;buildParts(q);setReveal(false);
   $("#prevQ").disabled=$("#prevB").disabled=set.i===0;
   $("#nextB").textContent=set.i===set.ids.length-1?"Finish set →":"Next question →";
   stopTimer();sec=0;$("#tick").textContent="Start";drawClock();
-  $("#stem").scrollTop=0;$("#partsCol").scrollTop=0;if(innerWidth<700)$("#work").scrollTop=0;
+  $("#stem").scrollTop=0;$("#partsCol").scrollTop=0;if(innerWidth<700)$("#work").scrollTop=0;setStick();
 }
-function buildScoring(q){
+const partPts=p=>p.points.length;
+const partScore=(q,p)=>p.points.filter(pt=>earnedFor(q.id)[p.label+pt.n]).length;
+function buildParts(q){
+  const R=(store.get("resp",{})[q.id])||{};
+  $("#parts").innerHTML=q.parts.map((p,i)=>{
+    const lead=p.lead&&p.lead.length?`<div class="lead qtext" data-pi="${i}">${blocks(p.lead)}</div>`:"";
+    return lead+`<section class="part-row aligned" data-pi="${i}" aria-label="Part ${p.label}"><div class="prompt"><div class="ph"><span class="plabel">PART ${p.label}</span><span class="pmarks">${partPts(p)} point${partPts(p)===1?"":"s"}</span></div><div class="cell qtext">${blocks(p.prompt)}</div>${editorHTML(p.label)}</div><div class="scheme" data-i="${i}"></div></section>`}).join("");
+  typeset($("#parts"));
+  $$("#parts .bb-body").forEach(el=>{const l=el.closest(".bb").dataset.part;el.innerHTML=clean(R[l]||"")});
+  fillSchemes(q);drawScore(q);
+}
+function fillSchemes(q){
   const E=earnedFor(q.id);
-  const top=`<div class="meta" style="margin-bottom:6px">${q.topics.map(c=>`<span class="tag" title="${esc(TOP.get(c).name)}">${c} ${esc(TOP.get(c).name)}</span>`).join("")}</div>`;
-  $("#scoring").innerHTML=top+q.parts.map(p=>`<p class="pl">PART ${p.label}</p>`+p.points.map(pt=>{
-    const key=p.label+pt.n;
-    return `<section class="pt"><div class="pt-h"><b>Part ${p.label}${pt.sub?" ("+pt.sub+")":""} · Point ${pt.n}</b><button data-key="${key}" aria-pressed="${!!E[key]}">${E[key]?"Earned ✓":"Mark as earned"}</button></div><div class="pt-b">${pointBlocks(pt.blocks)}</div></section>`}).join("")).join("");
-  typeset($("#scoring"));drawScore(q);
+  $$("#parts .scheme").forEach(cell=>{
+    const i=+cell.dataset.i,p=q.parts[i];
+    if(!revealed){cell.innerHTML="";cell.setAttribute("aria-hidden","true");return}
+    cell.setAttribute("aria-hidden","false");
+    const top=i===0?`<div class="meta">${q.topics.map(c=>`<span class="tag" title="${esc(TOP.get(c).name)}">${c} ${esc(TOP.get(c).name)}</span>`).join("")}</div>`:"";
+    cell.innerHTML=`<div class="scheme-inner scoring">${top}<p class="pl"><span>PART ${p.label} · SCORING</span><span class="ps" data-ps="${p.label}">${partScore(q,p)} / ${partPts(p)}</span></p>${p.points.map(pt=>{
+      const key=p.label+pt.n;
+      return `<section class="pt"><div class="pt-h"><b>Part ${p.label}${pt.sub?" ("+pt.sub+")":""} · Point ${pt.n}</b><button data-key="${key}" data-part="${p.label}" aria-pressed="${!!E[key]}">${E[key]?"Earned ✓":"Mark as earned"}</button></div><div class="pt-b">${pointBlocks(pt.blocks)}</div></section>`}).join("")}</div>`;
+    typeset(cell);
+  });
 }
 function drawScore(q){
   $("#scoreNow").textContent=scoreOf(q.id);$("#scoreMax").textContent=" / "+q.points;
@@ -513,10 +569,10 @@ function drawScore(q){
 function setReveal(on){
   revealed=on;$("#work").classList.toggle("revealed",on);
   $("#reveal").setAttribute("aria-pressed",on);$("#reveal").textContent=on?"Hide scoring guidelines":"Show scoring guidelines";
-  $("#scoring").hidden=!on;$("#waiting").hidden=on;
-  drawScore(Q.get(set.ids[set.i]));
-  if(on)$("#partsCol").scrollTop=0;
+  const q=Q.get(set.ids[set.i]);fillSchemes(q);drawScore(q);setStick();
 }
+function setStick(){$("#partsCol").style.setProperty("--stick",$(".actions").offsetHeight+"px")}
+addEventListener("resize",setStick);
 function go(d){const n=set.i+d;if(n<0)return;if(n>=set.ids.length){finish();return}set.i=n;render()}
 function finish(){
   const ids=set.ids.filter(hasScore),tot=ids.reduce((a,id)=>a+scoreOf(id),0),max=ids.reduce((a,id)=>a+Q.get(id).points,0);
@@ -527,10 +583,11 @@ $("#stops").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if
 $("#prevQ").onclick=$("#prevB").onclick=()=>go(-1);
 $("#nextQ").onclick=$("#nextB").onclick=()=>go(1);
 $("#reveal").onclick=()=>setReveal(!revealed);
-$("#scoring").addEventListener("click",e=>{
+$("#parts").addEventListener("click",e=>{
   const b=e.target.closest("[data-key]");if(!b)return;
   const q=Q.get(set.ids[set.i]);togglePoint(q.id,b.dataset.key);
   const on=!!earnedFor(q.id)[b.dataset.key];b.setAttribute("aria-pressed",on);b.textContent=on?"Earned ✓":"Mark as earned";
+  const part=q.parts.find(p=>p.label===b.dataset.part),ps=$(`#parts [data-ps="${b.dataset.part}"]`);if(ps)ps.textContent=partScore(q,part)+" / "+partPts(part);
   drawScore(q);const st=$$("#stops .stop")[set.i];if(st){st.classList.add("seen");st.querySelector("small").textContent=scoreOf(q.id)+"/"+q.points}
 });
 $("#tick").onclick=()=>{if(timerH){stopTimer();return}timerH=setInterval(()=>{sec++;drawClock()},1000);$("#tick").textContent="Pause"};
@@ -548,9 +605,100 @@ $("#menu").addEventListener("click",e=>{
   if(a.dataset.act==="link"){$("#menu").hidden=true;(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(()=>toast("Set link copied"),()=>toast("Copy this address from the browser bar"))}
 });
 addEventListener("keydown",e=>{
-  if($("#practise").hidden||e.target.closest("input,select,textarea")||e.altKey||e.ctrlKey||e.metaKey)return;
+  if($("#practise").hidden||e.target.closest("input,select,textarea,[contenteditable]")||e.altKey||e.ctrlKey||e.metaKey)return;
   if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);else if(e.key==="m"||e.key==="M")setReveal(!revealed);
 });
+
+/* ---- Bluebook-style response box ----
+   Modelled on the box in College Board's "AP Statistics Digital Response Guidelines": a toolbar above a blank, autosaving box with
+   bold, italic, underline, special characters (Ω), cut, copy, paste, undo, redo, superscript, subscript and indent. */
+const GK="alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega".split(" ");
+const GL="αβγδεζηθικλμνξοπρστυφχψω";
+const NM={"<":"LESS-THAN SIGN",">":"GREATER-THAN SIGN","≤":"LESS-THAN OR EQUAL TO","≥":"GREATER-THAN OR EQUAL TO","≠":"NOT EQUAL TO","≈":"ALMOST EQUAL TO","±":"PLUS-MINUS SIGN","\u{1D465}̄":"X-BAR LOWERCASE","p̂":"P-HAT LOWERCASE","ŷ":"Y-HAT LOWERCASE","√":"SQUARE ROOT","∑":"N-ARY SUMMATION","∞":"INFINITY","×":"MULTIPLICATION SIGN","÷":"DIVISION SIGN","°":"DEGREE SIGN","−":"MINUS SIGN","∩":"INTERSECTION","∪":"UNION","∈":"ELEMENT OF","‰":"PER MILLE SIGN","½":"VULGAR FRACTION ONE HALF","¼":"VULGAR FRACTION ONE QUARTER","¾":"VULGAR FRACTION THREE QUARTERS","²":"SUPERSCRIPT TWO","³":"SUPERSCRIPT THREE","¹":"SUPERSCRIPT ONE"};
+GL.split("").forEach((c,i)=>{NM[c]="GREEK SMALL LETTER "+GK[i].toUpperCase();const u=c.toUpperCase();if(u!==c&&!(c==="ς"))NM[u]="GREEK CAPITAL LETTER "+GK[i].toUpperCase()});
+const SYM={
+  "Common":["©","®","™","§","¶","†","‡","•","…","°","±","×","÷","½","¼","¾","‰","¿","¡","µ","¬","¦"],
+  "Currency":["$","¢","£","¤","¥","€","₹","₩","₽","₺","₪","฿","₫","₱"],
+  "Greek Alphabet":[...GL.toLowerCase(),...GL.toUpperCase()].filter((c,i,a)=>a.indexOf(c)===i),
+  "Latin":[..."àáâãäåæçèéêëìíîïñòóôõöøùúûüýÿÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÛÜÝ"],
+  "Mathematical":["<",">","≤","≥","≠","≈","±","\u{1D465}̄","p̂","ŷ","√","α","β","δ","μ","π","ρ","σ","θ","χ","∑","∞","×","÷","°","−","∩","∪","∈","½","¼","¾","²","³","¹"],
+  "Text":["“","”","‘","’","«","»","‹","›","–","—","…","•","†","‡","¶","§"],
+};
+SYM["All"]=[...new Set(Object.values(SYM).flat())];
+const CATS=["All","Common","Currency","Greek Alphabet","Latin","Mathematical","Text"];
+const cp=ch=>[...ch].map(c=>"U+"+c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0")).join(" + ");
+const IC={
+  cut:'<svg viewBox="0 0 16 16"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><path d="M5.2 10.4L11 2M10.8 10.4L5 2"/></svg>',
+  copy:'<svg viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8.5" rx="1"/><path d="M10.5 3.5v-1a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h1"/></svg>',
+  paste:'<svg viewBox="0 0 16 16"><path d="M5.5 3H4a1 1 0 0 0-1 1v9.5a1 1 0 0 0 1 1h5"/><rect x="5.5" y="1.5" width="5" height="3" rx=".8"/><path d="M10.5 3H12a1 1 0 0 1 1 1v2"/><rect x="8.5" y="7.5" width="5.5" height="7" rx="1"/></svg>',
+  undo:'<svg viewBox="0 0 16 16"><path d="M5.5 3L2.5 6l3 3"/><path d="M2.8 6H9a4 4 0 0 1 0 8H6"/></svg>',
+  redo:'<svg viewBox="0 0 16 16"><path d="M10.5 3l3 3-3 3"/><path d="M13.2 6H7a4 4 0 0 0 0 8h3"/></svg>',
+  indent:'<svg viewBox="0 0 16 16"><path d="M2 3h12M7 6.5h7M7 10h7M2 13.5h12"/><path d="M2 6l3 2-3 2z" fill="currentColor"/></svg>',
+};
+const TB=[["bold",'<span style="font-weight:800">B</span>',"Bold"],["italic",'<span class="it">I</span>',"Italic"],["underline",'<span class="ul">U</span>',"Underline"],"|",
+  ["chars",'<span class="om">Ω</span>',"Special characters (Ctrl+Shift+/)"],"|",["cut",IC.cut,"Cut"],["copy",IC.copy,"Copy"],["paste",IC.paste,"Paste"],"|",["undo",IC.undo,"Undo"],["redo",IC.redo,"Redo"],"|",
+  ["superscript","<span>x<sup>2</sup></span>","Superscript"],["subscript","<span>x<sub>2</sub></span>","Subscript"],"|",["indent",IC.indent,"Indent"]];
+const STATE=["bold","italic","underline","superscript","subscript"];
+function editorHTML(label){
+  return `<div class="bb" data-part="${label}"><div class="bb-top">Your response will be saved automatically.</div><div class="bb-tb" role="toolbar" aria-label="Formatting for part ${label}">${TB.map(t=>t==="|"?'<span class="bb-sep"></span>':`<button type="button" data-cmd="${t[0]}" title="${t[2]}" aria-label="${t[2].replace(/ \(.*/,"")}"${STATE.includes(t[0])||t[0]==="chars"?' aria-pressed="false"':""}>${t[1]}</button>`).join("")}</div><div class="bb-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your response to part ${label}" spellcheck="false" autocorrect="off" autocapitalize="off" data-gramm="false"></div></div>`;
+}
+/* only plain formatting survives a reload */
+function clean(html){
+  const t=document.createElement("template");t.innerHTML=html;
+  const OK=new Set(["B","I","U","SUB","SUP","DIV","BR","P","SPAN","BLOCKQUOTE","STRONG","EM"]);
+  (function walk(n){for(const c of [...n.childNodes]){
+    if(c.nodeType===3)continue;
+    if(c.nodeType!==1||!OK.has(c.tagName)){c.remove();continue}
+    for(const a of [...c.attributes]){if(a.name==="style"&&/^[\w\s:;.%-]*$/.test(a.value)&&!/url|expression/i.test(a.value))continue;c.removeAttribute(a.name)}
+    walk(c)}})(t.content);
+  return t.innerHTML;
+}
+const saveResp=(()=>{let h;return bb=>{clearTimeout(h);h=setTimeout(()=>{const q=set.ids[set.i];if(!q)return;const all=store.get("resp",{});const r=all[q]||(all[q]={});r[bb.dataset.part]=bb.querySelector(".bb-body").innerHTML;if(!bb.querySelector(".bb-body").textContent.trim())delete r[bb.dataset.part];if(!Object.keys(r).length)delete all[q];store.set("resp",all)},350)}})();
+const lastRange=new WeakMap();
+function bbOf(el){return el&&el.closest&&el.closest(".bb")}
+function syncToolbar(){
+  const s=getSelection(),n=s&&s.anchorNode,bb=bbOf(n&&n.nodeType===3?n.parentNode:n);
+  if(!bb||!bb.querySelector(".bb-body").contains(n))return;
+  lastRange.set(bb,s.getRangeAt(0).cloneRange());
+  STATE.forEach(c=>{const b=bb.querySelector(`[data-cmd=${c}]`);if(b)b.setAttribute("aria-pressed",String(document.queryCommandState(c)))});
+}
+document.addEventListener("selectionchange",syncToolbar);
+function restore(bb){const body=bb.querySelector(".bb-body");body.focus();const r=lastRange.get(bb);if(r){const s=getSelection();s.removeAllRanges();s.addRange(r)}}
+function typeIn(bb,text){restore(bb);document.execCommand("insertText",false,text);saveResp(bb)}
+function closeChars(bb){const p=bb.querySelector(".bb-sc");if(p)p.remove();const b=bb.querySelector('[data-cmd=chars]');if(b)b.setAttribute("aria-pressed","false")}
+let catPick="Mathematical";
+function openChars(bb){
+  if(bb.querySelector(".bb-sc")){closeChars(bb);return}
+  $$("#parts .bb").forEach(closeChars);
+  const d=document.createElement("div");d.className="bb-sc";d.setAttribute("role","dialog");d.setAttribute("aria-label","Special characters");
+  d.innerHTML=`<div class="bb-sc-h"><span>Special characters</span><button type="button" data-sc="close" aria-label="Close">✕</button></div><label class="bb-sc-c"><span>Category</span><select>${CATS.map(c=>`<option${c===catPick?" selected":""}>${c}</option>`).join("")}</select></label><div class="bb-sc-g"></div><div class="bb-sc-f"><span></span><span></span></div>`;
+  bb.append(d);bb.querySelector('[data-cmd=chars]').setAttribute("aria-pressed","true");
+  const fill=()=>{d.querySelector(".bb-sc-g").innerHTML=SYM[catPick].map(c=>`<button type="button" data-ch="${esc(c)}" title="${NM[c]||""}" aria-label="${NM[c]||c}">${esc(c)}</button>`).join("")};fill();
+  d.querySelector("select").onchange=e=>{catPick=e.target.value;fill()};
+  const info=e=>{const b=e.target.closest("[data-ch]");const f=d.querySelectorAll(".bb-sc-f span");if(b){const c=b.dataset.ch;f[0].textContent=NM[c]||"";f[1].textContent=cp(c)}else{f[0].textContent=f[1].textContent=""}};
+  d.addEventListener("mouseover",info);d.addEventListener("focusin",info);
+  d.addEventListener("mousedown",e=>{if(e.target.closest("[data-ch],[data-sc]"))e.preventDefault()});
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-ch]");if(b){typeIn(bb,b.dataset.ch);return}if(e.target.closest("[data-sc=close]")){closeChars(bb);restore(bb)}});
+  d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();closeChars(bb);restore(bb)}});
+}
+const P=$("#parts");
+P.addEventListener("mousedown",e=>{if(e.target.closest(".bb-tb button"))e.preventDefault()}); /* keep the caret in the box */
+P.addEventListener("click",e=>{
+  const b=e.target.closest(".bb-tb [data-cmd]");if(!b)return;
+  const bb=bbOf(b),c=b.dataset.cmd;
+  if(c==="chars"){openChars(bb);return}
+  restore(bb);
+  if(c==="paste"){
+    (navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(t=>{restore(bb);document.execCommand("insertText",false,t);saveResp(bb)},()=>toast("Press Ctrl+V (or ⌘V) to paste"));return}
+  document.execCommand(c,false,null);saveResp(bb);syncToolbar();
+});
+P.addEventListener("input",e=>{const bb=bbOf(e.target);if(bb&&e.target.classList.contains("bb-body"))saveResp(bb)});
+P.addEventListener("paste",e=>{if(!e.target.classList||!e.target.classList.contains("bb-body"))return;e.preventDefault();document.execCommand("insertText",false,(e.clipboardData||window.clipboardData).getData("text/plain"))});
+P.addEventListener("keydown",e=>{
+  const bb=bbOf(e.target);if(!bb)return;
+  if(e.ctrlKey&&e.shiftKey&&(e.key==="/"||e.key==="?")){e.preventDefault();openChars(bb)}
+});
+document.addEventListener("mousedown",e=>{if(!e.target.closest(".bb-sc,[data-cmd=chars]"))$$("#parts .bb-sc").forEach(d=>closeChars(d.closest(".bb")))});
 
 /* ---- boot ---- */
 document.documentElement.dataset.theme=store.get("theme","exam");

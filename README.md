@@ -7,7 +7,7 @@ A practice site for the free-response questions written for the exam effective F
 - **Mock FRQ set:** pick the question types (Q1 to Q4) and get one question of each, in exam order. Q3 is always Inference.
 - **Browse:** list every question of the chosen types and start anywhere.
 - **Topics learned:** tick the CED topics (1.1 to 5.5) the class has covered. Questions that need an unticked topic are left out.
-- **Practise:** the question on the left, a timer and the official scoring guidelines on the right. Students tick "Mark as earned" on each point.
+- **Practise:** the question stem on the left; in the middle, each part (A, B, C...) with its own Bluebook-style response box (toolbar with bold, italic, underline, special characters, cut/copy/paste, undo/redo, superscript, subscript, indent; autosaved on this device); on the right, after "Show scoring guidelines", that part's official scoring. A part's prompt and response stay pinned until its scoring has scrolled past, then the next part slides up. Students tick "Mark as earned" on each point.
 
 ## Files
 
